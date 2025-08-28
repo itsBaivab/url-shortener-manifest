@@ -1,8 +1,8 @@
 # URL Shortener - Complete Kubernetes Manifest for Portainer
 # Deploy this entire stack in Portainer using "Deploy from git repository" or "Deploy from manifest"
-# 
+#
 # Components included:
-# - Namespace: url-shortener
+# - namespace: default
 # - PostgreSQL Database (StatefulSet with persistent storage)
 # - RabbitMQ Message Queue (Deployment with persistent storage)
 # - 4 Microservices: Link, Redirect, Stats, Notification
@@ -10,7 +10,7 @@
 # - Frontend Application
 # - All necessary ConfigMaps and Services
 #
-# External Access: 
+# External Access:
 # - Get the LoadBalancer IP: kubectl get svc nginx-gateway -n url-shortener
 # - Frontend: http://<EXTERNAL-IP>/
 # - API: http://<EXTERNAL-IP>/api/
@@ -35,7 +35,7 @@ apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: postgres
-  namespace: url-shortener
+  namespace: default
 spec:
   serviceName: postgres
   replicas: 1
@@ -86,7 +86,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: postgres
-  namespace: url-shortener
+  namespace: default
 spec:
   selector:
     app: postgres
@@ -101,7 +101,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: postgres-init
-  namespace: url-shortener
+  namespace: default
 data:
   init.sql: |
     -- Create database schema for URL shortener microservices
@@ -149,7 +149,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: rabbitmq
-  namespace: url-shortener
+  namespace: default
 spec:
   replicas: 1
   selector:
@@ -184,7 +184,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: rabbitmq
-  namespace: url-shortener
+  namespace: default
 spec:
   selector:
     app: rabbitmq
@@ -202,7 +202,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: link-service
-  namespace: url-shortener
+  namespace: default
 spec:
   replicas: 1
   selector:
@@ -252,7 +252,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: link-service
-  namespace: url-shortener
+  namespace: default
 spec:
   selector:
     app: link-service
@@ -266,7 +266,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: redirect-service
-  namespace: url-shortener
+  namespace: default
 spec:
   replicas: 1
   selector:
@@ -316,7 +316,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: redirect-service
-  namespace: url-shortener
+  namespace: default
 spec:
   selector:
     app: redirect-service
@@ -330,7 +330,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: stats-service
-  namespace: url-shortener
+  namespace: default
 spec:
   replicas: 1
   selector:
@@ -380,7 +380,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: stats-service
-  namespace: url-shortener
+  namespace: default
 spec:
   selector:
     app: stats-service
@@ -394,7 +394,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: notification-service
-  namespace: url-shortener
+  namespace: default
 spec:
   replicas: 1
   selector:
@@ -434,7 +434,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: notification-service
-  namespace: url-shortener
+  namespace: default
 spec:
   selector:
     app: notification-service
@@ -448,13 +448,13 @@ apiVersion: v1
 kind: Secret
 metadata:
   name: notification-secrets
-  namespace: url-shortener
+  namespace: default
 type: Opaque
 data:
   # Base64 encoded values - replace with your actual tokens
   # To encode: echo -n "your-token" | base64
-  slack-token: eW91ci1zbGFjay10b2tlbi1oZXJl      # "your-slack-token-here"
-  slack-channel-id: eW91ci1jaGFubmVsLWlkLWhlcmU=   # "your-channel-id-here"
+  slack-token: eW91ci1zbGFjay10b2tlbi1oZXJl # "your-slack-token-here"
+  slack-channel-id: eW91ci1jaGFubmVsLWlkLWhlcmU= # "your-channel-id-here"
 
 ---
 # Nginx Gateway ConfigMap
@@ -462,7 +462,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: nginx-config
-  namespace: url-shortener
+  namespace: default
 data:
   nginx.conf: |
     events {
@@ -570,7 +570,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: nginx-gateway
-  namespace: url-shortener
+  namespace: default
 spec:
   replicas: 1
   selector:
@@ -613,7 +613,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: nginx-gateway
-  namespace: url-shortener
+  namespace: default
 spec:
   type: LoadBalancer
   selector:
@@ -629,7 +629,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: frontend
-  namespace: url-shortener
+  namespace: default
 spec:
   replicas: 1
   selector:
@@ -655,7 +655,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: frontend
-  namespace: url-shortener
+  namespace: default
 spec:
   selector:
     app: frontend
