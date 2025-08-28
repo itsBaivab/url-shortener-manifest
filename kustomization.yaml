@@ -1,0 +1,87 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+metadata:
+  name: url-shortener
+
+# Namespace for all resources
+namespace: url-shortener
+
+# Create namespace and all resources
+resources:
+  - base/namespace.yaml
+  - base/01-postgres.yaml
+  - base/03-rabbitmq.yaml
+  - base/04-link-service.yaml
+  - base/05-redirect-service.yaml
+  - base/06-stats-service.yaml
+  - base/07-notification-service.yaml
+  - base/08-nginx-gateway.yaml
+  - base/10-frontend.yaml
+
+configMapGenerator:
+  - name: app-config
+    literals:
+      - ENV=development
+      - LOG_LEVEL=debug
+      - DATABASE_HOST=postgres
+      - DATABASE_PORT=5432
+      - DATABASE_NAME=urlshortener
+      - DATABASE_USER=postgres
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=admin
+      - RABBITMQ_VHOST=/
+      - API_BASE_URL=http://48.216.204.89
+
+# Common labels for all resources
+commonLabels:
+  app.kubernetes.io/name: url-shortener
+  app.kubernetes.io/version: v1.0.0
+  app.kubernetes.io/component: microservice
+  app.kubernetes.io/part-of: url-shortener
+  app.kubernetes.io/managed-by: kustomize
+
+# Common annotations
+commonAnnotations:
+  description: "URL Shortener Microservices Application"
+  maintainer: "url-shortener-team"
+
+# Images to update (useful for CI/CD)
+images:
+  - name: postgres
+    newTag: "15-alpine"
+  - name: rabbitmq
+    newTag: "3-management"
+  - name: itsbaivab/link-service
+    newTag: latest
+  - name: itsbaivab/redirect-service
+    newTag: latest
+  - name: itsbaivab/stats-service
+    newTag: latest
+  - name: itsbaivab/notification-service
+    newTag: latest
+  - name: itsbaivab/frontend
+    newTag: latest
+
+# Replica counts for development
+replicas:
+  - name: link-service
+    count: 1
+  - name: redirect-service
+    count: 1
+  - name: stats-service
+    count: 1
+  - name: notification-service
+    count: 1
+  - name: nginx-gateway
+    count: 1
+
+# Secret generator for sensitive data
+secretGenerator:
+  - name: app-secrets
+    literals:
+      - DATABASE_PASSWORD=postgres
+      - RABBITMQ_PASSWORD=admin
+      - SLACK_TOKEN=your-slack-token-here
+      - SLACK_CHANNEL_ID=your-slack-channel-id
